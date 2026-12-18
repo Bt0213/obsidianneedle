@@ -547,6 +547,17 @@
       box-shadow: 0 32px 72px rgba(0, 0, 0, 0.55);
     }
 
+    .hero-frame img.hero-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      z-index: 2;
+      display: block;
+    }
+
     .hero-frame svg {
       width: 100%;
       height: 100%;
@@ -555,8 +566,9 @@
     .hero-frame-cap {
       position: absolute;
       inset: auto 0 0 0;
-      padding: 56px 28px 28px;
-      background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 13, 0.94) 80%);
+      z-index: 3;
+      padding: 64px 28px 28px;
+      background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 13, 0.94) 82%);
     }
 
     .hero-frame-cap small {
@@ -897,6 +909,55 @@
       }
     }
 
+    .service-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      margin-bottom: 22px;
+      background: #100F13;
+    }
+
+    .service-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .studio-showcase {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      margin-bottom: 56px;
+      background: #100F13;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    .studio-showcase img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .studio-showcase-cap {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 48px 28px 22px;
+      background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 13, 0.88) 85%);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
     .price-aside small {
       display: block;
       font-size: 0.7rem;
@@ -1080,7 +1141,10 @@
     }
 
     .artist-top {
-      height: 240px;
+      position: relative;
+      aspect-ratio: 1 / 1;
+      max-height: 360px;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1088,6 +1152,32 @@
       background: radial-gradient(circle at 50% 35%, #231D13 0%, #0E0E12 75%);
       border-bottom: 1px solid var(--line);
       gap: 14px;
+      overflow: hidden;
+    }
+
+    .artist-top img.artist-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      z-index: 2;
+      display: block;
+    }
+
+    .artist-top .artist-role-cap {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 3;
+      padding: 44px 20px 18px;
+      background: linear-gradient(180deg, transparent 0%, rgba(11, 11, 13, 0.9) 85%);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-align: center;
     }
 
     .artist-monogram {
@@ -1446,8 +1536,10 @@
     }
 
     .lb-media {
+      position: relative;
       aspect-ratio: 4 / 5;
       background: #0D0D11;
+      overflow: hidden;
     }
 
     @media (max-width: 720px) {
@@ -1459,9 +1551,15 @@
 
     .lb-media svg,
     .lb-media img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .lb-media img {
+      z-index: 2;
     }
 
     .lb-body {
@@ -1684,8 +1782,9 @@
             </div>
           </div>
 
-          <div class="hero-frame" aria-hidden="true">
-            <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+          <div class="hero-frame">
+            <img class="hero-photo" src="images/hero.png" alt="Indian master tattoo artist tattooing a black-and-grey Japanese dragon sleeve in a moody obsidian studio" width="800" height="1000" fetchpriority="high" decoding="async" onerror="this.remove()" />
+            <svg viewBox="0 0 400 500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="tHeroGlow" cx="50%" cy="38%" r="58%">
                   <stop offset="0%" stop-color="#CFA858" stop-opacity="0.22" />
@@ -1703,8 +1802,8 @@
               <circle cx="200" cy="212" r="5" fill="#E8CB86" />
             </svg>
             <div class="hero-frame-cap">
-              <small>Signature Concept</small>
-              <strong>Phoenix Eclipse Custom Sleeve</strong>
+              <small>Signature Work</small>
+              <strong>Japanese Dragon Sleeve — Custom Ink</strong>
             </div>
           </div>
         </div>
@@ -1737,7 +1836,7 @@
         </div>
 
         <div class="grid-3" id="gallery-grid"></div>
-        <p class="note-line">Concept artwork shown · Drop client photos into <code>REAL_PHOTOS</code> to switch to studio photography.</p>
+        <p class="note-line">Save the generated WebP studio photos into <code>images/</code> beside <code>index.html</code> — built-in fallbacks display automatically if any file is absent.</p>
       </div>
     </section>
 
@@ -1854,6 +1953,11 @@
           <p class="sec-lead">Built for clients who prefer private, unhurried tattoo sessions with clinical-grade hygiene.</p>
         </div>
 
+        <div class="studio-showcase reveal">
+          <img src="images/studio-interior.png" alt="Obsidian Needle luxury dark tattoo studio interior with black leather chair, sterile stainless trolley, and warm Edison pendant lights" width="1200" height="675" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'" />
+          <div class="studio-showcase-cap">Obsidian Needle Private Studio · Sterile Workspace</div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:56px;">
           <div class="reveal">
             <h3 style="font-size:1.35rem; color:var(--gold-light); margin-bottom:18px;">Studio Philosophy</h3>
@@ -1900,6 +2004,8 @@
             <div class="artist-top">
               <div class="artist-monogram">AV</div>
               <small style="letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); font-size:0.68rem;">Founder &amp; Lead Artist</small>
+              <img class="artist-photo" src="images/artist-aarav.png" alt="Portrait of Aarav Verma, Founder and Lead Tattoo Artist at Obsidian Needle" width="800" height="800" loading="lazy" decoding="async" onerror="this.remove()" />
+              <div class="artist-role-cap">Founder &amp; Lead Artist</div>
             </div>
             <div class="artist-body">
               <div>
@@ -1920,6 +2026,8 @@
             <div class="artist-top" style="background:radial-gradient(circle at 50% 35%,#1B1C24 0%,#0E0E12 75%);">
               <div class="artist-monogram">KS</div>
               <small style="letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); font-size:0.68rem;">Senior Fine-Line Artist</small>
+              <img class="artist-photo" src="images/artist-kabir.png" alt="Portrait of Kabir Sen, Senior Fine-Line Artist and Certified Piercer at Obsidian Needle" width="800" height="800" loading="lazy" decoding="async" onerror="this.remove()" />
+              <div class="artist-role-cap">Senior Fine-Line Artist</div>
             </div>
             <div class="artist-body">
               <div>
@@ -2151,7 +2259,21 @@
   <script>
     const WA_NUM = "918594822012";
     const LOG_KEY = "obsidian_needle_logs_v4";
-    const REAL_PHOTOS = { phoenix: "", wolf: "", compass: "", trishul: "", mandala: "", crown: "" };
+    const REAL_PHOTOS = {
+      phoenix: "images/phoenix.png",
+      wolf: "images/wolf.png",
+      compass: "images/compass.png",
+      trishul: "images/trishul.png",
+      mandala: "images/mandala.png",
+      crown: "images/crown.png"
+    };
+
+    const SERVICE_PHOTOS = {
+      fineline: "images/service-fineline.png",
+      realism: "images/service-realism.png",
+      coverup: "images/service-coverup.png",
+      piercing: "images/service-piercing.png"
+    };
 
     const WORKS = [
       {
@@ -2278,7 +2400,7 @@
       gGrid.innerHTML = list.map(w => `
         <button type="button" class="photo-card" data-id="${w.id}">
           <div class="art-layer">${w.svg}</div>
-          ${REAL_PHOTOS[w.id] ? `<img class="real-photo" src="${esc(REAL_PHOTOS[w.id])}" alt="${esc(w.title)}" loading="lazy">` : ""}
+          ${REAL_PHOTOS[w.id] ? `<img class="real-photo" src="${esc(REAL_PHOTOS[w.id])}" alt="${esc(w.title)} tattoo on skin" width="800" height="1000" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
           <span class="photo-tag">${esc(w.label)}</span>
           <div class="photo-caption">
             <h3>${esc(w.title)}</h3>
@@ -2299,7 +2421,7 @@
     function openLB(id) {
       curWork = WORKS.find(w => w.id === id);
       if (!curWork) return;
-      document.getElementById("lb-media").innerHTML = REAL_PHOTOS[curWork.id] ? `<img src="${esc(REAL_PHOTOS[curWork.id])}" alt="${esc(curWork.title)}">` : curWork.svg;
+      document.getElementById("lb-media").innerHTML = curWork.svg + (REAL_PHOTOS[curWork.id] ? `<img src="${esc(REAL_PHOTOS[curWork.id])}" alt="${esc(curWork.title)} tattoo" width="800" height="1000" decoding="async" onerror="this.remove()">` : "");
       document.getElementById("lb-cat").textContent = curWork.label;
       document.getElementById("lb-title").textContent = curWork.title;
       document.getElementById("lb-desc").textContent = curWork.desc;
@@ -2331,6 +2453,7 @@
           <ul class="check-list">${t.bullets.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
         </div>
         <div class="price-aside">
+          ${SERVICE_PHOTOS[key] ? `<div class="service-photo"><img src="${esc(SERVICE_PHOTOS[key])}" alt="${esc(t.title)} tattoo studio photography" width="800" height="600" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>` : ""}
           <small>Starting Rate</small>
           <strong>${esc(t.price)}</strong>
           <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:22px;">${esc(t.unit)}</p>
