@@ -1035,6 +1035,24 @@
       margin: 8px 0 10px;
     }
 
+    .gen-prompt-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .gen-prompt-row {
+        flex-direction: column;
+      }
+    }
+
+    .gen-prompt-row .control {
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
     .gen-preview-card {
       margin-top: 16px;
       padding: 16px;
@@ -1946,6 +1964,14 @@
             <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:28px;">Choose theme and body placement to prepare a clear creative brief.</p>
 
             <div class="field">
+              <div class="field-head"><span>Custom Idea (Optional)</span></div>
+              <div class="gen-prompt-row">
+                <input type="text" id="custom-idea-input" class="control" placeholder="e.g., a geometric design for arm" aria-label="Describe your tattoo idea" />
+                <button type="button" class="btn btn-gold" id="gen-custom-btn" style="min-height:46px; padding:10px 18px; white-space:nowrap;">Generate →</button>
+              </div>
+            </div>
+
+            <div class="field">
               <div class="field-head"><span>Theme</span></div>
               <div class="chip-row" id="idea-themes">
                 <button type="button" class="chip active" data-theme="mythology">Mythology</button>
@@ -2552,19 +2578,92 @@
     }));
     document.getElementById("apply-quote").addEventListener("click", () => attach(`${styleName} · ${size} sq.in (Est. ${document.getElementById("calc-price").textContent})`));
 
-    let theme = "mythology", place = "Forearm", idx = 0;
-    const renderIdea = () => {
-      document.getElementById("idea-text").textContent = `${IDEAS[theme][idx % IDEAS[theme].length]} — proportioned naturally for your ${place.toLowerCase()}.`;
+    let theme = "mythology", place = "Forearm", idx = 0, customPromptActive = "";
+    const IDEA_MEDIA = {
+      mythology: { label: "Mythology concept", img: "images/trishul.png" },
+      wildlife:  { label: "Wildlife concept",  img: "images/wolf.png" },
+      minimal:   { label: "Minimalist concept",img: "images/compass.png" },
+      rebirth:   { label: "Rebirth concept",   img: "images/phoenix.png" }
     };
+    const KEYWORD_MEDIA = [
+      { keys: ["geometric", "geo", "sacred", "mandala", "compass", "clock", "watch"], label: "Geometric design", img: "images/compass.png" },
+      { keys: ["phoenix", "bird", "wing", "cover", "sleeve", "rebirth"], label: "Phoenix & sleeve concept", img: "images/phoenix.png" },
+      { keys: ["wolf", "lion", "animal", "realism", "forest", "wildlife", "tiger"], label: "Wildlife realism concept", img: "images/wolf.png" },
+      { keys: ["trishul", "shiva", "mythology", "devotional", "god", "om"], label: "Mythology concept", img: "images/trishul.png" },
+      { keys: ["crown", "fine", "minimal", "script", "finger", "date", "roman"], label: "Fine-line concept", img: "images/crown.png" }
+    ];
+
+    const syncIdeaVisual = (brief, overrideMedia, aiPromptText) => {
+      const media = overrideMedia || IDEA_MEDIA[theme] || IDEA_MEDIA.minimal;
+      const genImg = document.getElementById("gen-img");
+      const genLabel = document.getElementById("gen-label");
+      const genDl = document.getElementById("gen-download");
+      const genWa = document.getElementById("gen-wa");
+
+      if (genLabel) genLabel.textContent = media.label;
+      if (genImg) {
+        genImg.onerror = () => { genImg.onerror = null; genImg.src = media.img; };
+        if (aiPromptText) {
+          genImg.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${aiPromptText}, black and grey tattoo flash design, clean stencil lines, neutral dark studio background`)}?width=768&height=768&nologo=true`;
+        } else {
+          genImg.src = media.img;
+        }
+        genImg.alt = `${media.label} for ${place}`;
+      }
+      if (genDl) {
+        genDl.href = media.img;
+        genDl.setAttribute("download", `obsidian-${media.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${place.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+      }
+      if (genWa) {
+        const waMsg = [
+          `New Tattoo Concept (${media.label})`,
+          "",
+          `• Brief: ${brief}`,
+          `• Placement: ${place}`,
+          "• Note: Original design and price confirmed by artist."
+        ].join("\n");
+        genWa.href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`;
+      }
+    };
+
+    const renderIdea = () => {
+      const customEl = document.getElementById("custom-idea-input");
+      if (customPromptActive) {
+        const lower = `${customPromptActive} ${place}`.toLowerCase();
+        const matched = KEYWORD_MEDIA.find(item => item.keys.some(k => lower.includes(k))) || KEYWORD_MEDIA[0];
+        const brief = `${customPromptActive} (${place}) — proportioned naturally for your ${place.toLowerCase()}.`;
+        document.getElementById("idea-text").textContent = brief;
+        syncIdeaVisual(brief, matched, `${customPromptActive} on ${place}`);
+        return;
+      }
+      if (customEl) customEl.value = "";
+      const brief = `${IDEAS[theme][idx % IDEAS[theme].length]} — proportioned naturally for your ${place.toLowerCase()}.`;
+      document.getElementById("idea-text").textContent = brief;
+      syncIdeaVisual(brief, null, null);
+    };
+
+    document.getElementById("gen-custom-btn").addEventListener("click", () => {
+      const val = document.getElementById("custom-idea-input").value.trim();
+      customPromptActive = val || "a geometric design for arm";
+      document.getElementById("custom-idea-input").value = customPromptActive;
+      renderIdea();
+    });
+    document.getElementById("custom-idea-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("gen-custom-btn").click();
+      }
+    });
+
     document.querySelectorAll("#idea-themes .chip").forEach(c => c.addEventListener("click", () => {
       document.querySelectorAll("#idea-themes .chip").forEach(x => x.classList.remove("active"));
-      c.classList.add("active"); theme = c.dataset.theme; idx = 0; renderIdea();
+      c.classList.add("active"); theme = c.dataset.theme; idx = 0; customPromptActive = ""; renderIdea();
     }));
     document.querySelectorAll("#idea-places .chip").forEach(c => c.addEventListener("click", () => {
       document.querySelectorAll("#idea-places .chip").forEach(x => x.classList.remove("active"));
       c.classList.add("active"); place = c.dataset.place; renderIdea();
     }));
-    document.getElementById("shuffle-idea").addEventListener("click", () => { idx++; renderIdea(); });
+    document.getElementById("shuffle-idea").addEventListener("click", () => { customPromptActive = ""; idx++; renderIdea(); });
     document.getElementById("apply-idea").addEventListener("click", () => attach(document.getElementById("b-style").value || `${place} Custom Piece`, document.getElementById("idea-text").textContent));
 
     function attach(styleVal, noteVal) {
@@ -2665,50 +2764,7 @@
     calcUpdate();
     renderIdea();
     renderLogs();
-  
-    (function enhanceObsidianGenerator() {
-      const IDEA_PHOTOS = [
-        { keys: ["geometric", "geo", "sacred", "mandala", "compass"], label: "Geometric design", img: "images/compass.png" },
-        { keys: ["phoenix", "bird", "wing", "cover", "sleeve"], label: "Phoenix & sleeve concept", img: "images/phoenix.png" },
-        { keys: ["wolf", "lion", "animal", "realism", "forest"], label: "Realism animal concept", img: "images/wolf.png" },
-        { keys: ["trishul", "shiva", "mythology", "devotional"], label: "Mythology concept", img: "images/trishul.png" },
-        { keys: ["crown", "fine", "minimal", "script", "finger"], label: "Fine-line concept", img: "images/crown.png" }
-      ];
-      const genBtn = document.getElementById("gen-idea");
-      if (!genBtn) return;
-      genBtn.addEventListener("click", () => {
-        const themeInput = document.getElementById("g-theme");
-        const placeSelect = document.getElementById("g-place");
-        const theme = (themeInput && themeInput.value.trim()) || "Geometric design for arm";
-        const place = (placeSelect && placeSelect.value) || "Arm";
-        const lower = `${theme} ${place}`.toLowerCase();
-        const matched = IDEA_PHOTOS.find(item => item.keys.some(k => lower.includes(k))) || IDEA_PHOTOS[0];
 
-        const genImg = document.getElementById("gen-img");
-        const genLabel = document.getElementById("gen-label");
-        const genDl = document.getElementById("gen-download");
-        const genWa = document.getElementById("gen-wa");
-        const ideaText = document.getElementById("idea-text");
-        const ideaBox = document.getElementById("idea-box");
-
-        if (genLabel) genLabel.textContent = matched.label;
-        if (ideaText) ideaText.textContent = `${theme} (${place}) — Original design and price confirmed by artist.`;
-        if (ideaBox) ideaBox.classList.add("show");
-
-        if (genImg) {
-          genImg.onerror = () => { genImg.onerror = null; genImg.src = matched.img; };
-          genImg.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${theme} for ${place}, black and grey tattoo flash stencil, clean background`)}?width=768&height=768&nologo=true`;
-        }
-        if (genDl) {
-          genDl.href = matched.img;
-          genDl.setAttribute("download", `${matched.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
-        }
-        if (genWa) {
-          const waMsg = [`New Tattoo Concept (${matched.label})`, "", `• Idea: ${theme}`, `• Placement: ${place}`, "• Note: Original design and price confirmed by artist."].join("\n");
-          genWa.href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`;
-        }
-      });
-    })();
 </script>
 </body>
 </html>
