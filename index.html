@@ -1035,6 +1035,48 @@
       margin: 8px 0 10px;
     }
 
+    .gen-preview-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .gen-preview-img {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin: 0 auto 12px;
+      border: 1px solid var(--line-strong);
+      background: #1B1B20;
+    }
+
+    .gen-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 460px) {
+      .gen-actions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .artist-note-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
     .quote-brief {
       font-size: 0.96rem;
       line-height: 1.75;
@@ -1889,8 +1931,12 @@
             <div class="result-area">
               <small style="font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-muted);">Estimated Studio Total</small>
               <div class="big-price" id="calc-price">₹2,000</div>
-              <p id="calc-meta" style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:22px;">Est. ~2.0 hrs · Min. studio fee ₹1,000 · Final quote confirmed after stencil preview.</p>
+              <div style="display:flex; align-items:center; gap:14px; margin:14px 0 18px; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--bg);">
+                <img id="calc-preview-img" src="images/service-fineline.png" alt="Selected tattoo style preview" width="84" height="84" loading="lazy" decoding="async" onerror="this.src='images/compass.png'" style="width:76px; height:76px; border-radius:10px; object-fit:cover; flex-shrink:0; border:1px solid var(--line-strong);" />
+                <p id="calc-meta" style="font-size:0.84rem; color:var(--ink-muted); margin:0;">Est. ~2.0 hrs · Min. studio fee ₹1,000 · Final quote confirmed after stencil preview.</p>
+              </div>
               <button type="button" class="btn btn-gold" id="apply-quote" style="width:100%;">Use Estimate in Booking →</button>
+              <p class="artist-note-box" style="text-align:center;">Original design and price confirmed by artist.</p>
             </div>
           </div>
 
@@ -1921,7 +1967,16 @@
 
             <div class="result-area">
               <small style="font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold);">Generated Concept Brief</small>
-              <p class="quote-brief" id="idea-text"></p>
+              <div class="gen-preview-card">
+                <img id="gen-img" class="gen-preview-img" src="images/compass.png" alt="Generated tattoo concept preview" width="300" height="300" loading="lazy" decoding="async" />
+                <div id="gen-label" style="font-family:var(--font-display); font-size:1.05rem; font-weight:700; color:var(--ink); margin-bottom:6px;">Geometric design</div>
+                <p class="quote-brief" id="idea-text" style="margin:0;"></p>
+                <div class="gen-actions">
+                  <a id="gen-download" href="images/compass.png" download="obsidian-needle-concept.png" class="btn btn-outline" style="min-height:44px; padding:10px 14px; font-size:0.82rem;">⬇ Download</a>
+                  <a id="gen-wa" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="min-height:44px; padding:10px 14px; font-size:0.82rem;">Send to Studio →</a>
+                </div>
+                <p class="artist-note-box">Original design and price confirmed by artist.</p>
+              </div>
               <div style="display:flex; flex-wrap:wrap; gap:12px;">
                 <button type="button" class="btn btn-gold" id="apply-idea" style="flex:1; min-width:170px;">Attach to Booking →</button>
                 <button type="button" class="btn btn-outline" id="shuffle-idea">Shuffle ↻</button>
@@ -2475,7 +2530,18 @@
       const hrs = Math.max(1, size * (rate >= 650 ? 0.55 : rate >= 550 ? 0.5 : 0.4)).toFixed(1);
       document.getElementById("size-label").textContent = `${size} sq. ${size === 1 ? "inch" : "inches"}`;
       document.getElementById("calc-price").textContent = `₹${est.toLocaleString("en-IN")}`;
-      document.getElementById("calc-meta").textContent = `Est. ~${hrs} hrs · ${styleName} · Min. studio fee ₹1,000 · Final quote confirmed after stencil preview.`;
+      const CALC_THUMBS = {
+        "Fine Line": "images/service-fineline.png",
+        "Black & Grey Realism": "images/service-realism.png",
+        "Cover-Up": "images/service-coverup.png",
+        "Custom": "images/compass.png"
+      };
+      const thumbEl = document.getElementById("calc-preview-img");
+      if (thumbEl) {
+        thumbEl.src = CALC_THUMBS[styleName] || "images/compass.png";
+        thumbEl.alt = `${styleName} tattoo style preview`;
+      }
+      document.getElementById("calc-meta").textContent = `Est. ~${hrs} hrs · ${styleName} · Min. studio fee ₹1,000 · Original design and price confirmed by artist.`;
       document.querySelectorAll(".preset").forEach(p => p.classList.toggle("active", Number(p.dataset.size) === size));
     }
     slider.addEventListener("input", e => { size = Number(e.target.value); calcUpdate(); });
@@ -2599,6 +2665,50 @@
     calcUpdate();
     renderIdea();
     renderLogs();
-  </script>
+  
+    (function enhanceObsidianGenerator() {
+      const IDEA_PHOTOS = [
+        { keys: ["geometric", "geo", "sacred", "mandala", "compass"], label: "Geometric design", img: "images/compass.png" },
+        { keys: ["phoenix", "bird", "wing", "cover", "sleeve"], label: "Phoenix & sleeve concept", img: "images/phoenix.png" },
+        { keys: ["wolf", "lion", "animal", "realism", "forest"], label: "Realism animal concept", img: "images/wolf.png" },
+        { keys: ["trishul", "shiva", "mythology", "devotional"], label: "Mythology concept", img: "images/trishul.png" },
+        { keys: ["crown", "fine", "minimal", "script", "finger"], label: "Fine-line concept", img: "images/crown.png" }
+      ];
+      const genBtn = document.getElementById("gen-idea");
+      if (!genBtn) return;
+      genBtn.addEventListener("click", () => {
+        const themeInput = document.getElementById("g-theme");
+        const placeSelect = document.getElementById("g-place");
+        const theme = (themeInput && themeInput.value.trim()) || "Geometric design for arm";
+        const place = (placeSelect && placeSelect.value) || "Arm";
+        const lower = `${theme} ${place}`.toLowerCase();
+        const matched = IDEA_PHOTOS.find(item => item.keys.some(k => lower.includes(k))) || IDEA_PHOTOS[0];
+
+        const genImg = document.getElementById("gen-img");
+        const genLabel = document.getElementById("gen-label");
+        const genDl = document.getElementById("gen-download");
+        const genWa = document.getElementById("gen-wa");
+        const ideaText = document.getElementById("idea-text");
+        const ideaBox = document.getElementById("idea-box");
+
+        if (genLabel) genLabel.textContent = matched.label;
+        if (ideaText) ideaText.textContent = `${theme} (${place}) — Original design and price confirmed by artist.`;
+        if (ideaBox) ideaBox.classList.add("show");
+
+        if (genImg) {
+          genImg.onerror = () => { genImg.onerror = null; genImg.src = matched.img; };
+          genImg.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${theme} for ${place}, black and grey tattoo flash stencil, clean background`)}?width=768&height=768&nologo=true`;
+        }
+        if (genDl) {
+          genDl.href = matched.img;
+          genDl.setAttribute("download", `${matched.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+        }
+        if (genWa) {
+          const waMsg = [`New Tattoo Concept (${matched.label})`, "", `• Idea: ${theme}`, `• Placement: ${place}`, "• Note: Original design and price confirmed by artist."].join("\n");
+          genWa.href = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`;
+        }
+      });
+    })();
+</script>
 </body>
 </html>
